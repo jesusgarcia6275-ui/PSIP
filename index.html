@@ -81,6 +81,7 @@
   .btn-outline { background: #FFFFFF; color: var(--navy); border-color: var(--border); }
   .btn-outline:hover { background: var(--navy-soft); border-color: var(--navy); }
   .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+  .btn-xs { padding: 2px 7px; font-size: 0.72rem; border-radius: 4px; }
 
   .summary-strip {
     background: #FFFFFF;
@@ -119,6 +120,15 @@
     font-size: 0.78rem;
     color: var(--muted);
     font-weight: 600;
+  }
+  .auto-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16A34A;
+    margin-right: 5px;
+    vertical-align: middle;
   }
 
   nav.tabs {
@@ -214,6 +224,10 @@
     font-size: 0.76rem;
     font-weight: 700;
     color: var(--slate);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
   input[type="text"], input[type="number"], input[type="date"], select, textarea {
     width: 100%;
@@ -229,7 +243,7 @@
     outline: 2px solid #93C5FD;
     border-color: #2563EB;
   }
-  textarea { resize: vertical; min-height: 70px; }
+  textarea { resize: vertical; min-height: 76px; }
 
   .alert-box {
     padding: 10px 14px;
@@ -302,7 +316,17 @@
     background: #F1F5F9;
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 3px 7px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .suggest-tag:hover { background: #E2E8F0; border-color: #94A3B8; }
+  .suggest-tag.mismatch {
+    background: #FEF3C7;
+    border-color: #F59E0B;
+    color: #92400E;
+    font-weight: 600;
   }
   .lvl-group {
     display: inline-flex;
@@ -374,6 +398,21 @@
     color: var(--muted);
     margin-left: 4px;
     cursor: pointer;
+  }
+  .auto-chip {
+    display: inline-block;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border: 1px solid var(--ok-bd);
+  }
+  .auto-chip.edited {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
   }
 
   /* Tab 2 Discrepancies */
@@ -616,7 +655,7 @@
   <div class="header-inner">
     <div class="brand">
       <h1>PSIP — Prototipo de Verificación Pre-Arribada (FORM. PSIP-01)</h1>
-      <p>Ámbito <em>Paris MoU</em> · Herramienta local <em>offline-first</em> para tableta y ordenador de puente</p>
+      <p>Ámbito <em>Paris MoU</em> · Herramienta local <em>offline-first</em> con generación automática integral desde el Checklist</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn btn-demo" id="btnLoadDemo">Cargar caso demo</button>
@@ -635,7 +674,7 @@
       <span class="pill n2" id="pillN2">N2: 0</span>
       <span class="pill n3" id="pillN3">N3: 0</span>
     </div>
-    <div class="offline-badge">Sin servidor · Ejecución 100 % local en navegador</div>
+    <div class="offline-badge"><span class="auto-dot"></span>Automatización activa · Rellena la Pestaña 1 y todo lo demás se genera solo</div>
   </div>
 </div>
 
@@ -652,7 +691,7 @@
   <section id="panel-checklist" class="panel active">
     <div class="section-bar">
       <span>A. DATOS DEL BUQUE, ESCALA Y EXPOSICIÓN PSC (THETIS)</span>
-      <span class="section-sub">La dotación (N) se traslada como denominador a los controles aplicables</span>
+      <span class="section-sub">Cualquier métrica o nivel registrado aquí actualiza automáticamente Discrepancias, Correos/NCR y Dossier</span>
     </div>
 
     <div class="grid-4">
@@ -688,7 +727,10 @@
         </select>
       </div>
       <div class="field">
-        <label for="roundStartUtc">Inicio ronda (UTC)</label>
+        <label for="roundStartUtc">
+          <span>Inicio ronda (UTC)</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btnNowUtc" title="Insertar hora UTC actual">Ahora UTC</button>
+        </label>
         <input type="text" id="roundStartUtc" placeholder="YYYY-MM-DD HH:MM UTC">
       </div>
     </div>
@@ -734,7 +776,7 @@
   <section id="panel-discrepancies" class="panel">
     <div class="section-bar">
       <span>B. REGISTRO POR EXCEPCIÓN DE DISCREPANCIAS (SOLO N1, N2 O N3)</span>
-      <span class="section-sub">0 fallos = dejar en blanco · Numeración NCR correlativa solo en N2–N3</span>
+      <span class="section-sub">Autocompletado en tiempo real desde el Checklist · Editable si necesitas añadir detalles o fotos</span>
     </div>
     <div class="alert-box">
       <strong>Clave rápida:</strong>
@@ -750,8 +792,8 @@
   <section id="panel-emails" class="panel">
     <div class="lang-bar">
       <div>
-        <strong>Generador de comunicaciones normalizadas y NCR</strong><br>
-        <span style="font-size:0.8rem; color:var(--muted);">Borradores listos para copiar o abrir en el cliente de correo del puente sin depender de servidores externos.</span>
+        <strong>Generador automático de comunicaciones normalizadas y NCR</strong><br>
+        <span style="font-size:0.8rem; color:var(--muted);">Se redacta automáticamente en español o inglés marítimo a partir de los controles y niveles marcados en la Pestaña 1.</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <label for="emailLang" style="font-size:0.82rem; font-weight:700; color:var(--navy);">Idioma:</label>
@@ -769,7 +811,7 @@
     <div class="dossier-actions no-print">
       <div>
         <strong>Vista previa de Dossier PSIP (A4)</strong><br>
-        <span style="font-size:0.8rem; color:var(--muted);">Consolida los 13 controles, el registro por excepción, las fotografías adjuntas y las firmas nominales con hora UTC.</span>
+        <span style="font-size:0.8rem; color:var(--muted);">Consolida automáticamente los 13 controles, el Bloque B por excepción, los anexos del Bloque C, las fotos y las firmas UTC.</span>
       </div>
       <button type="button" class="btn btn-primary" id="btnPrintDossier">Imprimir / Guardar PDF</button>
     </div>
@@ -791,6 +833,8 @@
 (function () {
   "use strict";
 
+  const LEVEL_RANK = { OK: 0, N1: 1, N2: 2, N3: 3 };
+
   const SECTIONS = [
     {
       id: "FS",
@@ -799,6 +843,7 @@
         {
           code: "FS-01",
           title: "Puertas contraincendios, retenedores y accesos a máquinas",
+          titleEn: "Fire doors, hold-back devices and machinery space accesses",
           thetisList: ["07105", "07103"],
           defaultThetis: "07105",
           fields: [
@@ -810,6 +855,7 @@
         {
           code: "FS-02",
           title: "Cierre remoto fail-safe, Planos de Lucha contra Incendios y PMS",
+          titleEn: "Fail-safe remote fire door closing, Fire Control Plans and PMS",
           thetisList: ["07105", "07122", "07124"],
           defaultThetis: "07105",
           fields: [
@@ -821,6 +867,7 @@
         {
           code: "FS-03",
           title: "Central de detección/alarma de incendios y cierres de ventilación (fire dampers)",
+          titleEn: "Fire detection/alarm panel and ventilation fire dampers",
           thetisList: ["07106", "07116"],
           defaultThetis: "07106",
           fields: [
@@ -833,6 +880,7 @@
         {
           code: "FS-04",
           title: "Vías de evacuación y alumbrado de emergencia",
+          titleEn: "Escape routes and emergency lighting",
           thetisList: ["07120", "04103"],
           defaultThetis: "07120",
           fields: [
@@ -850,6 +898,7 @@
         {
           code: "LSA-01",
           title: "Botes salvavidas y bote de rescate (arranque, baterías y ganchos)",
+          titleEn: "Lifeboats and rescue boat (engine start, batteries and on-load hooks)",
           thetisList: ["11101", "11104"],
           defaultThetis: "11101",
           fields: [
@@ -864,6 +913,7 @@
         {
           code: "LSA-02",
           title: "Pescantes y medios de embarque",
+          titleEn: "Davits and embarkation arrangements",
           thetisList: ["11112", "11113", "11124"],
           defaultThetis: "11112",
           fields: [
@@ -877,6 +927,7 @@
         {
           code: "LSA-03",
           title: "Cuadro de Obligaciones (Muster List), familiarización y ejercicios",
+          titleEn: "Muster List, crew familiarisation and emergency drills",
           thetisList: ["04108", "04121", "04109", "04110"],
           defaultThetis: "04108",
           fields: [
@@ -896,6 +947,7 @@
         {
           code: "MLC-01",
           title: "Contratos (SEA), salarios y garantías financieras",
+          titleEn: "Seafarers' Employment Agreements (SEA), wages and financial security",
           thetisList: ["01220", "01331", "18203", "18204", "01139", "01140", "01336", "01337"],
           defaultThetis: "01220",
           fields: [
@@ -909,6 +961,7 @@
         {
           code: "MLC-02",
           title: "Horas de trabajo y descanso",
+          titleEn: "Hours of work and rest",
           thetisList: ["01306", "01308", "18201"],
           defaultThetis: "18201",
           fields: [
@@ -921,6 +974,7 @@
         {
           code: "MLC-03",
           title: "Botiquín, equipo médico y guía médica",
+          titleEn: "Medicine chest, medical equipment and medical guide",
           thetisList: ["18401"],
           defaultThetis: "18401",
           fields: [
@@ -938,6 +992,7 @@
         {
           code: "E.1-01",
           title: "Sistemas contraincendios de Cámara de Máquinas (SOLAS Cap. II-2)",
+          titleEn: "Engine Room fire-fighting systems (SOLAS Ch. II-2)",
           thetisList: ["07113", "04102", "07110", "07109", "07114"],
           defaultThetis: "07113",
           fields: [
@@ -953,6 +1008,7 @@
         {
           code: "E.1-02",
           title: "Energía de emergencia: generador de emergencia (SOLAS Cap. II-1)",
+          titleEn: "Emergency source of power: emergency generator (SOLAS Ch. II-1)",
           thetisList: ["04114"],
           defaultThetis: "04114",
           fields: [
@@ -964,6 +1020,7 @@
         {
           code: "E.1-03",
           title: "Prevención de contaminación por hidrocarburos (MARPOL Anexo I)",
+          titleEn: "Oil pollution prevention — 15 ppm OWS (MARPOL Annex I)",
           thetisList: ["14104"],
           defaultThetis: "14104",
           fields: [
@@ -997,8 +1054,32 @@
       ncrDpa: false,
       flagPlan: false
     },
+    attachmentsManual: {
+      formE1: false,
+      photosN1: false,
+      ncrDpa: false,
+      flagPlan: false
+    },
     emailLang: "es"
   };
+
+  function makeEmptyDiscrepancy(c) {
+    return {
+      thetis: c.defaultThetis,
+      thetisManual: false,
+      finding: "",
+      findingEn: "",
+      findingManual: false,
+      noticeUtc: "",
+      noticeUtcManual: false,
+      arrivalStatus: "Pendiente",
+      arrivalStatusManual: false,
+      arrivalUtc: "",
+      arrivalUtcManual: false,
+      n3Origin: c.sectionId === "MLC" ? "mlc_plan" : "defect_discovered",
+      photos: []
+    };
+  }
 
   function initEmptyState() {
     state.meta = {
@@ -1016,16 +1097,8 @@
         else if (f.type === "select") values[f.id] = f.options[0];
         else values[f.id] = "";
       });
-      state.controls[c.code] = { level: "OK", values: values };
-      state.discrepancies[c.code] = {
-        thetis: c.defaultThetis,
-        finding: "",
-        noticeUtc: "",
-        arrivalStatus: "Pendiente",
-        arrivalUtc: "",
-        n3Origin: c.sectionId === "MLC" ? "mlc_plan" : "defect_discovered",
-        photos: []
-      };
+      state.controls[c.code] = { level: "OK", levelManual: false, values: values };
+      state.discrepancies[c.code] = makeEmptyDiscrepancy(c);
     });
     state.signatures = {
       officerName: "", officerUtc: "",
@@ -1033,6 +1106,53 @@
       masterName: "", masterUtc: ""
     };
     state.attachments = { formE1: true, photosN1: false, ncrDpa: false, flagPlan: false };
+    state.attachmentsManual = { formE1: false, photosN1: false, ncrDpa: false, flagPlan: false };
+  }
+
+  const STORAGE_KEY = "psip_form_state_v3";
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      try {
+        const light = JSON.parse(JSON.stringify(state));
+        Object.keys(light.discrepancies || {}).forEach(k => {
+          light.discrepancies[k].photos = [];
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+      } catch (e2) { /* ignore restricted storage */ }
+    }
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.controls || !parsed.discrepancies || !parsed.meta) return false;
+      initEmptyState();
+      Object.assign(state.meta, parsed.meta);
+      ALL_CONTROLS.forEach(c => {
+        if (parsed.controls[c.code]) {
+          const pc = parsed.controls[c.code];
+          if (["OK", "N1", "N2", "N3"].includes(pc.level)) state.controls[c.code].level = pc.level;
+          state.controls[c.code].levelManual = Boolean(pc.levelManual);
+          if (pc.values) Object.assign(state.controls[c.code].values, pc.values);
+        }
+        if (parsed.discrepancies[c.code]) {
+          Object.assign(state.discrepancies[c.code], parsed.discrepancies[c.code]);
+          if (!Array.isArray(state.discrepancies[c.code].photos)) state.discrepancies[c.code].photos = [];
+        }
+      });
+      if (parsed.signatures) Object.assign(state.signatures, parsed.signatures);
+      if (parsed.attachments) Object.assign(state.attachments, parsed.attachments);
+      if (parsed.attachmentsManual) Object.assign(state.attachmentsManual, parsed.attachmentsManual);
+      if (parsed.emailLang === "es" || parsed.emailLang === "en") state.emailLang = parsed.emailLang;
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function nowUtcStr() {
@@ -1040,6 +1160,31 @@
     const pad = n => String(n).padStart(2, "0");
     return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) +
       " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + " UTC";
+  }
+
+  function parseIsoDateMs(str) {
+    if (!str) return null;
+    const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+
+  function getRefDateMs() {
+    const etaMs = parseIsoDateMs(state.meta.etaUtc);
+    if (etaMs !== null) return etaMs;
+    const roundMs = parseIsoDateMs(state.meta.roundStartUtc);
+    if (roundMs !== null) return roundMs;
+    const d = new Date();
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+
+  function daysBetween(olderMs, newerMs) {
+    return Math.floor((newerMs - olderMs) / 86400000);
+  }
+
+  function getDefaultUtcStamp() {
+    const r = (state.meta.roundStartUtc || "").trim();
+    return r || nowUtcStr();
   }
 
   function escHtml(str) {
@@ -1055,48 +1200,624 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function computeSuggestedLevel(ctrl) {
+  function parseNum(v) {
+    if (v === "" || v === null || v === undefined) return NaN;
+    return parseFloat(String(v).replace(",", "."));
+  }
+
+  function isVoltLow(v, allow12V) {
+    const num = parseNum(v);
+    if (isNaN(num) || num <= 0) return false;
+    if (allow12V) {
+      return num < 11.2 || (num >= 15.0 && num < 22.0);
+    }
+    return num < 22.0;
+  }
+
+  // ==================== MOTOR DE ANÁLISIS Y REDACCIÓN AUTOMÁTICA (13 CONTROLES) ====================
+  function analyzeControl(ctrl) {
     const vals = state.controls[ctrl.code].values;
-    let sug = "OK";
-    const bump = (lvl) => {
-      const rank = { OK: 0, N1: 1, N2: 2, N3: 3 };
-      if (rank[lvl] > rank[sug]) sug = lvl;
+    const refMs = getRefDateMs();
+    const shortVoyage = state.meta.voyageShort === "Sí";
+    const issues = []; // { level, thetis, es, en }
+
+    const pushIssue = (level, thetis, es, en) => {
+      issues.push({ level: level, thetis: thetis, es: es, en: en });
     };
 
-    ctrl.fields.forEach(f => {
-      const v = vals[f.id];
-      if (f.type === "number" && f.maxZero) {
-        const num = parseFloat(v);
-        if (!isNaN(num) && num > 0) {
-          if (ctrl.code === "FS-01" || ctrl.code === "FS-04" || ctrl.code === "LSA-02") bump("N1");
-          else if (ctrl.code === "FS-03" || ctrl.code === "MLC-01") bump("N3");
-          else bump("N2");
-        }
-      } else if (f.type === "select") {
-        if (v === "Fallo") bump("N3");
-        else if (v === "Def." || v === "No" || v === "Discrep.") {
-          if (ctrl.sectionId === "E1" || ctrl.code === "FS-01") bump("N3");
-          else bump("N2");
-        }
-      } else if (f.type === "ratio") {
-        if (!v.na && v.n !== "" && v.N !== "") {
-          const n = parseFloat(v.n), N = parseFloat(v.N);
-          if (!isNaN(n) && !isNaN(N) && n < N) {
-            if (ctrl.code === "LSA-01" || ctrl.code === "LSA-02") bump("N3");
-            else bump("N2");
-          }
-        }
-      } else if (f.type === "volt") {
-        const num = parseFloat(String(v).replace(",", "."));
-        if (!isNaN(num) && num > 0 && num < 22.0) {
-          bump("N3");
+    const ratioLow = (r) => {
+      if (!r || r.na || r.n === "" || r.N === "") return false;
+      const n = parseNum(r.n), N = parseNum(r.N);
+      return !isNaN(n) && !isNaN(N) && n < N;
+    };
+
+    if (ctrl.code === "FS-01") {
+      const ret = parseNum(vals.ret);
+      if (!isNaN(ret) && ret > 0) {
+        const autoTxtEs = (vals.auto.n !== "" && vals.auto.N !== "") ? (" (autocierre y pestillo verificado conforme en " + vals.auto.n + "/" + vals.auto.N + " puertas)") : "";
+        const autoTxtEn = (vals.auto.n !== "" && vals.auto.N !== "") ? (" (self-closing and latching verified satisfactory on " + vals.auto.n + "/" + vals.auto.N + " doors)") : "";
+        pushIssue("N1", "07105",
+          (ret === 1 ? "Detectado y retirado 1 retenedor/cuña no autorizado en puerta contraincendios" : ("Detectados y retirados " + ret + " retenedores/cuñas no autorizados en puertas contraincendios")) + autoTxtEs,
+          (ret === 1 ? "1 unauthorized hold-back device/wedge found and removed from a fire door" : (ret + " unauthorized hold-back devices/wedges found and removed from fire doors")) + autoTxtEn
+        );
+      }
+      if (ratioLow(vals.auto)) {
+        const diff = parseNum(vals.auto.N) - parseNum(vals.auto.n);
+        pushIssue("N2", "07105",
+          "Fallo de autocierre o pestillo en puertas contraincendios (" + vals.auto.n + "/" + vals.auto.N + " conformes; " + diff + " defectuosa(s))",
+          "Fire door self-closing/latching defect (" + vals.auto.n + "/" + vals.auto.N + " satisfactory; " + diff + " defective)"
+        );
+      }
+      if (vals.mamp === "Def.") {
+        pushIssue("N3", "07103",
+          "Deficiencia en integridad de mamparos/juntas de espacios de máquinas Cat. A o sellado cortafuegos de pasos de cables/tuberías",
+          "Deficiency in Category A machinery space fire bulkheads/gaskets or fire-tight cable/pipe penetrations"
+        );
+      }
+    } else if (ctrl.code === "FS-02") {
+      if (ratioLow(vals.remoto)) {
+        pushIssue("N2", "07105",
+          "Fallo en el cierre remoto fail-safe de puertas contraincendios (" + vals.remoto.n + "/" + vals.remoto.N + " operativas)",
+          "Fail-safe remote fire door closing malfunction (" + vals.remoto.n + "/" + vals.remoto.N + " operational)"
+        );
+      }
+      if (vals.plano === "Def.") {
+        pushIssue("N2", "07122",
+          "Plano de Lucha contra Incendios o estuche exterior incompleto, deteriorado o desactualizado",
+          "Fire Control Plan or external weather-tight container incomplete, damaged or outdated"
+        );
+      }
+      const pmsMs = parseIsoDateMs(vals.pms);
+      if (pmsMs !== null && daysBetween(pmsMs, refMs) > 90) {
+        pushIssue("N1", "07124",
+          "Registro de prueba periódica de puertas contraincendios en el PMS desactualizado (última fecha: " + vals.pms + ")",
+          "Fire door periodic testing record in PMS overdue (last recorded date: " + vals.pms + ")"
+        );
+      }
+    } else if (ctrl.code === "FS-03") {
+      const fallos = parseNum(vals.fallos);
+      if (!isNaN(fallos) && fallos > 0) {
+        pushIssue("N3", "07106",
+          "Central de detección/alarma de incendios del puente con " + fallos + " fallo(s) activo(s) o zona(s) aislada(s)",
+          "Bridge fire detection and alarm panel showing " + fallos + " active fault(s) or isolated zone(s)"
+        );
+      }
+      const testMs = parseIsoDateMs(vals.testPms);
+      if (testMs !== null && daysBetween(testMs, refMs) > 90) {
+        pushIssue("N1", "07106",
+          "Registro de prueba periódica del sistema de detección de incendios en PMS desactualizado (última fecha: " + vals.testPms + ")",
+          "Periodic fire detection test record in PMS overdue (last date: " + vals.testPms + ")"
+        );
+      }
+      if (ratioLow(vals.dampers)) {
+        pushIssue("N2", "07116",
+          "Cierres de ventilación (fire dampers) agarrotados o sin estanqueidad en cubierta (" + vals.dampers.n + "/" + vals.dampers.N + " conformes)",
+          "Deck ventilation fire dampers seized or failing to close properly (" + vals.dampers.n + "/" + vals.dampers.N + " satisfactory)"
+        );
+      }
+      if (vals.marcado === "Def.") {
+        pushIssue("N1", "07116",
+          "Marcado de posición abierto/cerrado de cierres de ventilación (fire dampers) deficiente o ilegible",
+          "Open/closed position markings on ventilation fire dampers deficient or illegible"
+        );
+      }
+    } else if (ctrl.code === "FS-04") {
+      const obs = parseNum(vals.obs);
+      if (!isNaN(obs) && obs > 0) {
+        pushIssue("N1", "07120",
+          "Detectada(s) y retirada(s) " + obs + " obstrucción(es) en vías de evacuación",
+          obs + " obstruction(s) found and cleared from escape routes"
+        );
+      }
+      if (vals.escot === "Def.") {
+        pushIssue("N2", "07120",
+          "Escotilla/puerta de evacuación con anomalía de apertura desde ambos lados",
+          "Escape hatch/door unable to be opened freely from both sides"
+        );
+      }
+      if (ratioLow(vals.lum)) {
+        pushIssue("N2", "04103",
+          "Luminarias de alumbrado de emergencia inoperativas en vías de evacuación (" + vals.lum.n + "/" + vals.lum.N + " operativas)",
+          "Emergency lighting fixtures inoperative along escape routes (" + vals.lum.n + "/" + vals.lum.N + " operational)"
+        );
+      }
+    } else if (ctrl.code === "LSA-01") {
+      const batInfoEs = (vals.bat1 && vals.bat2) ? (" (baterías medidas a " + vals.bat1 + " V y " + vals.bat2 + " V)") : "";
+      const batInfoEn = (vals.bat1 && vals.bat2) ? (" (batteries verified at " + vals.bat1 + " V and " + vals.bat2 + " V)") : "";
+      if (vals.arrBote === "Fallo") {
+        pushIssue("N3", "11101",
+          "Durante la prueba de arranque en frío (≥ 3 min avante/atrás), el motor del bote salvavidas se detiene y no vuelve a arrancar sin causa aparente, pese a comprobar suministro de combustible, selector y baterías" + batInfoEs,
+          "During the cold-start test (≥ 3 min ahead/astern), the lifeboat engine stopped and failed to restart without apparent cause despite checking fuel supply, selector switch and batteries" + batInfoEn
+        );
+      }
+      if (vals.arrResc === "Fallo") {
+        pushIssue("N3", "11104",
+          "Fallo de arranque en frío (≥ 3 min avante/atrás) del motor del bote de rescate",
+          "Rescue boat engine failed cold-start test (≥ 3 min ahead/astern)"
+        );
+      }
+      if (isVoltLow(vals.bat1, false)) {
+        pushIssue("N3", "11101",
+          "Tensión anómala en batería 1.ª del bote salvavidas (" + vals.bat1 + " V sobre 24 V nominales)",
+          "Abnormal low voltage on lifeboat primary battery (" + vals.bat1 + " V vs. 24 V nominal)"
+        );
+      }
+      if (isVoltLow(vals.bat2, false)) {
+        pushIssue("N3", "11101",
+          "Tensión anómala en batería 2.ª del bote salvavidas (" + vals.bat2 + " V sobre 24 V nominales)",
+          "Abnormal low voltage on lifeboat secondary battery (" + vals.bat2 + " V vs. 24 V nominal)"
+        );
+      }
+      if (isVoltLow(vals.batR, true)) {
+        pushIssue("N3", "11104",
+          "Tensión anómala en batería de arranque del bote de rescate (" + vals.batR + " V)",
+          "Abnormal low voltage on rescue boat starting battery (" + vals.batR + " V)"
+        );
+      }
+      if (ratioLow(vals.ganchos)) {
+        pushIssue("N3", "11101",
+          "Anomalía en ganchos de suelta con carga (on-load) del bote salvavidas (" + vals.ganchos.n + "/" + vals.ganchos.N + " conformes)",
+          "Lifeboat on-load release hook deficiency (" + vals.ganchos.n + "/" + vals.ganchos.N + " satisfactory)"
+        );
+      }
+    } else if (ctrl.code === "LSA-02") {
+      if (ratioLow(vals.pesc)) {
+        pushIssue("N3", "11112",
+          "Deficiencia en pescantes, cables/tiras o trincas de dispositivos de salvamento (" + vals.pesc.n + "/" + vals.pesc.N + " conformes)",
+          "Deficiency in davits, falls/wires or lashings (" + vals.pesc.n + "/" + vals.pesc.N + " satisfactory)"
+        );
+      }
+      if (!vals.acum.na && vals.acum.v !== "") {
+        const bar = parseNum(vals.acum.v);
+        if (!isNaN(bar) && bar <= 0) {
+          pushIssue("N3", "11113",
+            "Presión nula o insuficiente en el acumulador hidráulico del bote de rescate (" + vals.acum.v + " bar)",
+            "Zero or insufficient pressure in rescue boat hydraulic accumulator (" + vals.acum.v + " bar)"
+          );
         }
       }
+      if (ratioLow(vals.esc)) {
+        pushIssue("N2", "11124",
+          "Escala(s) de embarque con deterioro o disconformidad (" + vals.esc.n + "/" + vals.esc.N + " conformes)",
+          "Embarkation ladder(s) defective or non-compliant (" + vals.esc.n + "/" + vals.esc.N + " satisfactory)"
+        );
+      }
+      if (ratioLow(vals.luces)) {
+        pushIssue("N2", "11124",
+          "Luces de emergencia de puesto de embarque inoperativas (" + vals.luces.n + "/" + vals.luces.N + " operativas)",
+          "Embarkation station emergency lights inoperative (" + vals.luces.n + "/" + vals.luces.N + " operational)"
+        );
+      }
+      const obsE = parseNum(vals.obsEmb);
+      if (!isNaN(obsE) && obsE > 0) {
+        pushIssue("N1", "11124",
+          "Detectada(s) y retirada(s) " + obsE + " obstrucción(es) en puestos de embarque",
+          obsE + " obstruction(s) found and cleared at embarkation stations"
+        );
+      }
+    } else if (ctrl.code === "LSA-03") {
+      if (ratioLow(vals.muster)) {
+        pushIssue("N1", "04108",
+          "Cuadro de Obligaciones (Muster List) desactualizado frente a la dotación actual (" + vals.muster.n + "/" + vals.muster.N + ")",
+          "Muster List not updated to reflect current crew complement (" + vals.muster.n + "/" + vals.muster.N + ")"
+        );
+      }
+      if (ratioLow(vals.fam)) {
+        pushIssue("N1", "04121",
+          "Registros de familiarización de seguridad incompletos para tripulantes recién embarcados (" + vals.fam.n + "/" + vals.fam.N + ")",
+          "Safety familiarisation records incomplete for newly joined crew (" + vals.fam.n + "/" + vals.fam.N + ")"
+        );
+      }
+      const ciMs = parseIsoDateMs(vals.simCi);
+      if (ciMs !== null && daysBetween(ciMs, refMs) > 31) {
+        pushIssue(shortVoyage ? "N2" : "N1", "04109",
+          "Simulacro mensual de lucha contra incendios vencido (> 1 mes; último: " + vals.simCi + ")",
+          "Monthly fire drill overdue (> 1 month; last conducted: " + vals.simCi + ")"
+        );
+      }
+      const abMs = parseIsoDateMs(vals.simAb);
+      if (abMs !== null && daysBetween(abMs, refMs) > 31) {
+        pushIssue(shortVoyage ? "N2" : "N1", "04110",
+          "Simulacro mensual de abandono de buque vencido (> 1 mes; último: " + vals.simAb + ")",
+          "Monthly abandon-ship drill overdue (> 1 month; last conducted: " + vals.simAb + ")"
+        );
+      }
+      if (!vals.regla25.na && vals.regla25.v !== "") {
+        const pct = parseNum(vals.regla25.v);
+        if (!isNaN(pct) && pct > 25) {
+          pushIssue(shortVoyage ? "N2" : "N1", "04110",
+            "Relevo de dotación superior al 25 % (" + vals.regla25.v + " %) sin simulacro de abandono/CI dentro de las 24 h del zarpe",
+            "Crew change exceeding 25% (" + vals.regla25.v + "%) requiring fire and abandon-ship drills within 24 h of departure"
+          );
+        }
+      }
+    } else if (ctrl.code === "MLC-01") {
+      if (ratioLow(vals.sea)) {
+        const miss = parseNum(vals.sea.N) - parseNum(vals.sea.n);
+        pushIssue("N2", "01220",
+          "Al cruzar los contratos frente a la dotación (" + vals.sea.n + "/" + vals.sea.N + "), " + (miss === 1 ? "el SEA de 1 tripulante recién embarcado está pendiente de contrafirma del armador o regularización A2.1(4)" : (miss + " contratos SEA presentan falta de doble firma o regularización A2.1(4)")),
+          "Cross-checking SEAs against crew complement (" + vals.sea.n + "/" + vals.sea.N + ") revealed " + (miss === 1 ? "1 newly joined seafarer's SEA pending shipowner countersignature / Standard A2.1(4) compliance" : (miss + " SEAs pending dual signature or Standard A2.1(4) compliance"))
+        );
+      }
+      if (vals.cbaEn === "No") {
+        pushIssue("N2", "01331",
+          "No consta a bordo copia en inglés del modelo de contrato SEA o del convenio colectivo aplicable (CBA)",
+          "English copy of standard SEA form and/or applicable Collective Bargaining Agreement (CBA) not available on board"
+        );
+      }
+      if (ratioLow(vals.pagos)) {
+        pushIssue("N2", "18204",
+          "Estados de cuenta mensuales de salarios o justificantes de pago incompletos (" + vals.pagos.n + "/" + vals.pagos.N + ")",
+          "Monthly wage accounts or payment records incomplete (" + vals.pagos.n + "/" + vals.pagos.N + ")"
+        );
+      }
+      const sp = parseNum(vals.salPend);
+      if (!isNaN(sp) && sp > 0) {
+        pushIssue("N3", "18203",
+          "Existencia de " + sp + " salario(s) pendiente(s) de abono a la dotación (incumplimiento grave MLC)",
+          sp + " unpaid/overdue seafarer wage(s) identified on board (serious MLC non-conformity)"
+        );
+      }
+      const vtoMs = parseIsoDateMs(vals.vtoMlc);
+      if (vtoMs !== null && vtoMs < refMs) {
+        pushIssue("N3", "01139",
+          "Certificado MLC, DMLC I–II o garantías financieras de repatriación/armador caducados (vencimiento: " + vals.vtoMlc + ")",
+          "MLC Certificate, DMLC Part I–II or financial security certificates expired (expiry: " + vals.vtoMlc + ")"
+        );
+      }
+    } else if (ctrl.code === "MLC-02") {
+      if (vals.cuadro === "Def.") {
+        pushIssue("N1", "01306",
+          "Cuadro de organización del trabajo a bordo no expuesto correctamente en idioma de trabajo e inglés",
+          "Table of shipboard working arrangements not properly posted in working language and English"
+        );
+      }
+      if (ratioLow(vals.hojas)) {
+        pushIssue("N1", "01308",
+          "Hojas mensuales de horas de descanso pendientes de doble firma (" + vals.hojas.n + "/" + vals.hojas.N + " conformes)",
+          "Hours of rest records pending dual signature (" + vals.hojas.n + "/" + vals.hojas.N + " compliant)"
+        );
+      }
+      const inc = parseNum(vals.incump);
+      if (!isNaN(inc) && inc > 0) {
+        pushIssue("N2", "18201",
+          "Registrados " + inc + " incumplimiento(s) de horas mínimas de descanso (≥ 10 h/24 h; ≥ 77 h/7 d) en los últimos 7 días",
+          inc + " non-conformity(ies) against minimum hours of rest (≥ 10 h/24 h; ≥ 77 h/7 d) recorded in the last 7 days"
+        );
+      }
+      if (vals.cruce === "Discrep.") {
+        pushIssue("N2", "18201",
+          "Discrepancia detectada al cruzar los registros de descanso con el Diario de Navegación",
+          "Discrepancy identified when cross-checking rest hour records against the Deck Logbook"
+        );
+      }
+    } else if (ctrl.code === "MLC-03") {
+      const cad = parseNum(vals.cad);
+      if (!isNaN(cad) && cad > 0) {
+        pushIssue("N2", "18401",
+          "Detectados " + cad + " medicamento(s) caducado(s) en el botiquín de a bordo",
+          cad + " expired medicine(s) found in ship's medicine chest"
+        );
+      }
+      const pcMs = parseIsoDateMs(vals.proxCad);
+      if (pcMs !== null && pcMs < refMs) {
+        pushIssue("N2", "18401",
+          "Fecha de próxima caducidad del botiquín ya vencida (" + vals.proxCad + ")",
+          "Medicine chest next-expiry date already elapsed (" + vals.proxCad + ")"
+        );
+      }
+      if (vals.guia === "No") {
+        pushIssue("N2", "18401",
+          "Guía médica internacional / nacional de a bordo desactualizada o ausente",
+          "Ship's medical guide missing or not up to date"
+        );
+      }
+    } else if (ctrl.code === "E.1-01") {
+      const pBar = parseNum(vals.bPpalBar.v);
+      if (vals.bPpalEst === "Def." || (!isNaN(pBar) && pBar <= 0)) {
+        const pTxt = vals.bPpalBar.v !== "" ? (" (" + vals.bPpalBar.v + " bar)") : "";
+        pushIssue("N3", "07113",
+          "Bomba contraincendios principal con fallo o presión insuficiente" + pTxt,
+          "Main fire pump defective or delivering insufficient pressure" + pTxt
+        );
+      }
+      const eBar = parseNum(vals.bEmerBar.v);
+      if (vals.bEmerEst === "Def." || (!isNaN(eBar) && eBar <= 0)) {
+        const eTxt = vals.bEmerBar.v !== "" ? (" (" + vals.bEmerBar.v + " bar)") : "";
+        pushIssue("N3", "04102",
+          "Bomba contraincendios de emergencia inoperativa o con presión deficiente" + eTxt,
+          "Emergency fire pump inoperative or delivering insufficient pressure" + eTxt
+        );
+      }
+      if (vals.valv === "Def.") {
+        pushIssue("N3", "07110",
+          "Anomalía en válvulas de aislamiento del colector contraincendios",
+          "Fire main isolating valve(s) defective"
+        );
+      }
+      if (vals.fija === "Def.") {
+        pushIssue("N3", "07109",
+          "Deficiencia en la instalación fija de extinción de incendios de Cámara de Máquinas",
+          "Deficiency in Engine Room fixed fire-extinguishing installation"
+        );
+      }
+      if (vals.qcv === "Def.") {
+        pushIssue("N3", "07114",
+          "Fallo en paradas remotas de ventilación/bombas de combustible o válvulas de cierre rápido (QCV)",
+          "Malfunction in remote stops for ventilation/fuel pumps or quick-closing valves (QCV)"
+        );
+      }
+    } else if (ctrl.code === "E.1-02") {
+      if (vals.arrGen === "Fallo") {
+        pushIssue("N3", "04114",
+          "Fallo de arranque en frío (1.ª y/o 2.ª fuente) del generador de emergencia",
+          "Emergency generator failed cold-start test (primary and/or secondary starting source)"
+        );
+      }
+      if (vals.conex === "Fallo") {
+        pushIssue("N3", "04114",
+          "Fallo de conexión automática del generador de emergencia al cuadro principal de emergencia",
+          "Emergency generator failed automatic connection to the emergency switchboard"
+        );
+      }
+      const gMs = parseIsoDateMs(vals.ultGen);
+      if (gMs !== null && daysBetween(gMs, refMs) > 31) {
+        pushIssue("N1", "04114",
+          "Prueba periódica del generador de emergencia pendiente de actualizar (> 1 mes; última: " + vals.ultGen + ")",
+          "Periodic emergency generator test record overdue (> 1 month; last test: " + vals.ultGen + ")"
+        );
+      }
+    } else if (ctrl.code === "E.1-03") {
+      if (vals.ows === "Fallo") {
+        pushIssue("N3", "14104",
+          "Fallo del separador de aguas oleosas (OWS), alarma de 15 ppm o válvula desviadora de 3 vías",
+          "Oily Water Separator (OWS), 15 ppm alarm or 3-way diverting valve malfunction"
+        );
+      }
+      const cMs = parseIsoDateMs(vals.calOws);
+      if (cMs !== null && daysBetween(cMs, refMs) > 365) {
+        pushIssue("N2", "14104",
+          "Certificado de calibración del equipo de 15 ppm vencido (> 12 meses; última calibración: " + vals.calOws + ")",
+          "15 ppm oil content meter calibration overdue (> 12 months; last calibration: " + vals.calOws + ")"
+        );
+      }
+    }
+
+    let suggestedLevel = "OK";
+    let primaryThetis = ctrl.defaultThetis;
+    const allThetis = [];
+
+    issues.forEach(it => {
+      if (allThetis.indexOf(it.thetis) === -1) allThetis.push(it.thetis);
+      if (LEVEL_RANK[it.level] > LEVEL_RANK[suggestedLevel]) {
+        suggestedLevel = it.level;
+        primaryThetis = it.thetis;
+      }
     });
-    return sug;
+
+    return {
+      suggestedLevel: suggestedLevel,
+      primaryThetis: primaryThetis,
+      allThetis: allThetis.length ? allThetis : [ctrl.defaultThetis],
+      issues: issues
+    };
+  }
+
+  function composeAutoFinding(ctrl, level, analysis) {
+    const port = (state.meta.destPort || "").trim();
+    const portEs = port ? (" en " + port) : " en puerto de destino";
+    const portEn = port ? (" at " + port) : " at destination port";
+    const isMlc = ctrl.sectionId === "MLC";
+    const disc = state.discrepancies[ctrl.code];
+    const isAccidental = disc && disc.n3Origin === "accidental_voyage";
+
+    let headEs = "";
+    let headEn = "";
+    if (analysis.issues.length > 0) {
+      headEs = analysis.issues.map(i => i.es).join(". ") + ".";
+      headEn = analysis.issues.map(i => i.en).join(". ") + ".";
+    } else {
+      headEs = "Discrepancia registrada en " + ctrl.code + " (" + ctrl.title + ").";
+      headEn = "Non-conformity recorded under " + ctrl.code + " (" + ctrl.titleEn + ").";
+    }
+
+    let tailEs = "";
+    let tailEn = "";
+    if (level === "N1") {
+      tailEs = " Acción a bordo: corrección inmediata y reverificación con evidencias fotográficas (antes/después) antes de T-24 h, sin apertura de NCR hacia tierra.";
+      tailEn = " Shipboard action: immediate rectification and re-verification with before/after photographic evidence prior to T-24 h (no shore NCR required).";
+    } else if (level === "N2") {
+      if (ctrl.code === "MLC-03") {
+        tailEs = " Medida provisional: medicamentos caducados segregados y retirados del stock activo a bordo. Recurso en puerto: escalado mediante NCR al DPA solicitando reposición farmacéutica homologada al atraque" + portEs + " y confirmación antes de T-12 h.";
+        tailEn = " Interim measure: expired medicines segregated and removed from active shipboard stock. Shore support: escalated via NCR to DPA requesting certified pharmaceutical replenishment upon berthing" + portEn + " with confirmation prior to T-12 h.";
+      } else if (isMlc) {
+        tailEs = " Medida provisional y recurso: escalado mediante NCR al DPA y Crewing solicitando documentación/reposición regularizada antes de T-12 h" + portEs + ".";
+        tailEn = " Interim measure & shore support: escalated via NCR to DPA and Crewing requesting regularised documentation/supply prior to T-12 h" + portEn + ".";
+      } else {
+        tailEs = " Medida provisional: control reforzado a bordo durante la travesía. Recurso en puerto: escalado mediante NCR al DPA solicitando repuesto o asistencia técnica antes de T-12 h / al atraque" + portEs + ".";
+        tailEn = " Interim measure: enhanced onboard monitoring during passage. Shore support: escalated via NCR to DPA requesting spare parts or technical attendance prior to T-12 h / upon berthing" + portEn + ".";
+      }
+    } else if (level === "N3") {
+      if (isMlc) {
+        tailEs = " Medida provisional y recurso: apertura de NCR urgente al DPA y Crewing con plan de acción correctiva MLC 2006 para cierre inmediato al atraque" + portEs + ".";
+        tailEn = " Interim measure & shore support: urgent NCR issued to DPA and Crewing with an MLC 2006 corrective action plan for immediate closure upon berthing" + portEn + ".";
+      } else {
+        let interimEs = "equipo/sistema aislado o bajo vigilancia reforzada y dotación informada";
+        let interimEn = "affected system under enhanced monitoring/control and crew briefed";
+        if (ctrl.code === "LSA-01") {
+          interimEs = "bote afectado declarado fuera de servicio, bote de rescate operativo y dotación informada";
+          interimEn = "affected boat declared out of service, rescue boat verified ready and crew briefed";
+        } else if (ctrl.code === "E.1-03") {
+          interimEs = "descarga al mar bloqueada/precintada y retención total de sentinas a bordo";
+          interimEn = "overboard discharge locked/sealed closed with full bilge retention on board";
+        }
+        const regEs = isAccidental
+          ? "notificación a Bandera/RO (SOLAS I/11(c)) y aviso previo a PSC (Secc. 3.5 Paris MoU por avería accidental en travesía)"
+          : "notificación a Bandera/RO (SOLAS I/11(c); sin invocar Secc. 3.5 Paris MoU)";
+        const regEn = isAccidental
+          ? "Flag/RO notification (SOLAS I/11(c)) and prior PSC notification (Paris MoU Sec. 3.5 accidental voyage damage)"
+          : "Flag/RO notification (SOLAS I/11(c); Paris MoU Sec. 3.5 NOT invoked)";
+        tailEs = " Medida provisional: " + interimEs + ". Recurso en puerto: asistencia inmediata de técnico autorizado / repuesto al atraque" + portEs + " y " + regEs + ".";
+        tailEn = " Interim measure: " + interimEn + ". Shore support: immediate authorized technician attendance / spare parts upon berthing" + portEn + " with " + regEn + ".";
+      }
+    }
+
+    return { es: headEs + tailEs, en: headEn + tailEn };
+  }
+
+  function composeAutoNoticeUtc(ctrl, level, disc) {
+    const ts = getDefaultUtcStamp();
+    if (level === "N1") return "Sin NCR (cierre a bordo < T-24 h)";
+    if (level === "N2") {
+      return (ctrl.code === "MLC-01" || ctrl.code === "MLC-02") ? ("DPA y Crewing · " + ts) : ("DPA · " + ts);
+    }
+    if (level === "N3") {
+      if (ctrl.sectionId === "MLC") return "DPA y Crewing (Plan MLC) · " + ts;
+      if (disc.n3Origin === "accidental_voyage") return "DPA, Bandera/RO y PSC (Secc. 3.5) · " + ts;
+      return "DPA y Bandera/RO (SOLAS I/11(c)) · " + ts;
+    }
+    return "";
+  }
+
+  function syncDiscrepancyAutomation(code) {
+    const ctrl = ALL_CONTROLS.find(c => c.code === code);
+    if (!ctrl) return;
+    const st = state.controls[code];
+    const disc = state.discrepancies[code];
+    const analysis = analyzeControl(ctrl);
+
+    if (st.level === "OK") return;
+
+    if (!disc.thetisManual) {
+      disc.thetis = analysis.primaryThetis;
+    }
+    if (st.level === "N3") {
+      if (ctrl.sectionId === "MLC") disc.n3Origin = "mlc_plan";
+      else if (disc.n3Origin === "mlc_plan") disc.n3Origin = "defect_discovered";
+    }
+    if (!disc.findingManual) {
+      const autoTxt = composeAutoFinding(ctrl, st.level, analysis);
+      disc.finding = autoTxt.es;
+      disc.findingEn = autoTxt.en;
+    }
+    if (!disc.arrivalStatusManual) {
+      disc.arrivalStatus = st.level === "N1" ? "Subsanado" : "Pendiente";
+    }
+    if (!disc.noticeUtcManual) {
+      disc.noticeUtc = composeAutoNoticeUtc(ctrl, st.level, disc);
+    }
+    if (!disc.arrivalUtcManual) {
+      disc.arrivalUtc = getDefaultUtcStamp();
+    }
+  }
+
+  function syncAllActiveDiscrepancies() {
+    ALL_CONTROLS.forEach(c => {
+      if (state.controls[c.code].level !== "OK") {
+        syncDiscrepancyAutomation(c.code);
+      }
+    });
+  }
+
+  function syncAttachmentsAuto() {
+    let hasN1 = false, hasN2N3 = false, hasN3 = false;
+    ALL_CONTROLS.forEach(c => {
+      const lvl = state.controls[c.code].level;
+      if (lvl === "N1") hasN1 = true;
+      if (lvl === "N2" || lvl === "N3") hasN2N3 = true;
+      if (lvl === "N3") hasN3 = true;
+    });
+    if (!state.attachmentsManual.formE1) state.attachments.formE1 = true;
+    if (!state.attachmentsManual.photosN1) state.attachments.photosN1 = hasN1;
+    if (!state.attachmentsManual.ncrDpa) state.attachments.ncrDpa = hasN2N3;
+    if (!state.attachmentsManual.flagPlan) state.attachments.flagPlan = hasN3;
+  }
+
+  function updateSuggestUI(code) {
+    const ctrlObj = ALL_CONTROLS.find(c => c.code === code);
+    const sugEl = document.getElementById("sug_" + code);
+    if (!ctrlObj || !sugEl) return;
+    const sug = analyzeControl(ctrlObj).suggestedLevel;
+    const cur = state.controls[code].level;
+    if (sug !== cur) {
+      sugEl.className = "suggest-tag mismatch";
+      sugEl.title = "Pulsa para aplicar el nivel sugerido (" + sug + ")";
+      sugEl.innerHTML = "Sugerido: <strong>" + sug + "</strong> (aplicar)";
+    } else {
+      sugEl.className = "suggest-tag";
+      sugEl.title = "Coincide con el nivel asignado";
+      sugEl.innerHTML = "Sugerido: <strong>" + sug + "</strong>";
+    }
+  }
+
+  function updateControlCardUI(code) {
+    const lvl = state.controls[code].level;
+    const card = document.getElementById("card_" + code);
+    if (card) {
+      card.className = "ctrl-card lvl-" + lvl;
+      card.querySelectorAll(".lvl-btn").forEach(b => {
+        const bl = b.getAttribute("data-lvl");
+        b.className = bl === lvl ? ("lvl-btn active-" + bl) : "lvl-btn";
+      });
+    }
+    updateSuggestUI(code);
+  }
+
+  function setControlLevel(code, lvl, opts) {
+    if (!state.controls[code] || !["OK", "N1", "N2", "N3"].includes(lvl)) return;
+    const prevLvl = state.controls[code].level;
+    state.controls[code].level = lvl;
+    state.controls[code].levelManual = !(opts && opts.fromAuto);
+
+    const disc = state.discrepancies[code];
+    if (disc && prevLvl !== lvl && lvl !== "OK") {
+      if (!disc.noticeUtcManual) disc.noticeUtc = "";
+      if (!disc.arrivalStatusManual) disc.arrivalStatus = (lvl === "N1" ? "Subsanado" : "Pendiente");
+      if (!disc.findingManual) { disc.finding = ""; disc.findingEn = ""; }
+    }
+
+    if (lvl !== "OK") {
+      syncDiscrepancyAutomation(code);
+    }
+    syncAttachmentsAuto();
+    updateControlCardUI(code);
+    refreshDerivedViews();
+    saveState();
+
+    if (!(opts && opts.silent) && prevLvl !== lvl) {
+      if (lvl === "OK") {
+        showToast(code + " en OK — retirado de Discrepancias, Correos y Bloque B");
+      } else if (opts && opts.fromAuto) {
+        showToast(code + " clasificado automáticamente en " + lvl + " — pestañas 2, 3 y 4 actualizadas");
+      } else if (lvl === "N1") {
+        showToast(code + " en N1 (sin NCR) — Discrepancias y Dossier actualizados");
+      } else {
+        showToast(code + " en " + lvl + " — NCR, Correos y Dossier actualizados automáticamente");
+      }
+    }
+  }
+
+  function handleMetricChanged(code) {
+    const ctrlObj = ALL_CONTROLS.find(c => c.code === code);
+    if (!ctrlObj) return;
+    const st = state.controls[code];
+    const analysis = analyzeControl(ctrlObj);
+
+    if (!st.levelManual && analysis.suggestedLevel !== st.level) {
+      setControlLevel(code, analysis.suggestedLevel, { fromAuto: true });
+      return;
+    }
+
+    updateSuggestUI(code);
+    if (st.level !== "OK") {
+      syncDiscrepancyAutomation(code);
+    }
+    syncAttachmentsAuto();
+    refreshDerivedViews();
+    saveState();
   }
 
   function getActiveFindings() {
@@ -1136,14 +1857,26 @@
 
   function propagateCrewN(newN) {
     ALL_CONTROLS.forEach(ctrl => {
+      let touched = false;
       ctrl.fields.forEach(f => {
         if (f.type === "ratio" && f.useCrewN) {
           state.controls[ctrl.code].values[f.id].N = newN;
           const elN = document.getElementById("f_" + ctrl.code + "_" + f.id + "_N");
           if (elN) elN.value = newN;
+          touched = true;
         }
       });
+      if (touched) {
+        const st = state.controls[ctrl.code];
+        const analysis = analyzeControl(ctrl);
+        if (!st.levelManual && analysis.suggestedLevel !== st.level) {
+          st.level = analysis.suggestedLevel;
+        }
+        updateControlCardUI(ctrl.code);
+        if (st.level !== "OK") syncDiscrepancyAutomation(ctrl.code);
+      }
     });
+    syncAttachmentsAuto();
   }
 
   function renderChecklist() {
@@ -1153,12 +1886,13 @@
       html += '<div class="section-bar"><span>' + escHtml(sec.title) + '</span><span class="section-sub">' + sec.controls.length + ' controles</span></div>';
       sec.controls.forEach(ctrl => {
         const st = state.controls[ctrl.code];
-        const sug = computeSuggestedLevel(ctrl);
+        const sug = analyzeControl(ctrl).suggestedLevel;
         html += '<div class="ctrl-card lvl-' + st.level + '" id="card_' + ctrl.code + '">';
         html += '<div class="ctrl-head">';
         html += '<div class="ctrl-title-wrap"><span class="ctrl-code">' + ctrl.code + '</span><span class="ctrl-title">' + escHtml(ctrl.title) + '</span></div>';
         html += '<div class="ctrl-status-wrap">';
-        html += '<span class="suggest-tag" id="sug_' + ctrl.code + '">Sugerido: <strong>' + sug + '</strong></span>';
+        const mismatch = sug !== st.level;
+        html += '<button type="button" class="suggest-tag' + (mismatch ? ' mismatch' : '') + '" id="sug_' + ctrl.code + '" data-apply-sug="' + ctrl.code + '" title="' + (mismatch ? ('Pulsa para aplicar el nivel sugerido (' + sug + ')') : 'Coincide con el nivel asignado') + '">Sugerido: <strong>' + sug + '</strong>' + (mismatch ? ' (aplicar)' : '') + '</button>';
         html += '<div class="lvl-group" data-ctrl="' + ctrl.code + '">';
         ["OK", "N1", "N2", "N3"].forEach(l => {
           const cls = st.level === l ? ("lvl-btn active-" + l) : "lvl-btn";
@@ -1210,25 +1944,23 @@
     });
     root.innerHTML = html;
 
-    // Level buttons
     root.querySelectorAll(".lvl-group").forEach(grp => {
       const code = grp.getAttribute("data-ctrl");
       grp.querySelectorAll(".lvl-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const lvl = btn.getAttribute("data-lvl");
-          state.controls[code].level = lvl;
-          const card = document.getElementById("card_" + code);
-          card.className = "ctrl-card lvl-" + lvl;
-          grp.querySelectorAll(".lvl-btn").forEach(b => {
-            const bl = b.getAttribute("data-lvl");
-            b.className = bl === lvl ? ("lvl-btn active-" + bl) : "lvl-btn";
-          });
-          refreshDerivedViews();
+          setControlLevel(code, btn.getAttribute("data-lvl"));
         });
       });
     });
 
-    // Metric inputs
+    root.querySelectorAll("[data-apply-sug]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.getAttribute("data-apply-sug");
+        const ctrlObj = ALL_CONTROLS.find(c => c.code === code);
+        if (ctrlObj) setControlLevel(code, analyzeControl(ctrlObj).suggestedLevel, { fromAuto: true });
+      });
+    });
+
     root.querySelectorAll("input, select").forEach(el => {
       const code = el.getAttribute("data-ctrl");
       const fieldId = el.getAttribute("data-field");
@@ -1250,11 +1982,7 @@
         } else {
           vals[fieldId] = el.value;
         }
-        const ctrlObj = ALL_CONTROLS.find(c => c.code === code);
-        const sug = computeSuggestedLevel(ctrlObj);
-        const sugEl = document.getElementById("sug_" + code);
-        if (sugEl) sugEl.innerHTML = "Sugerido: <strong>" + sug + "</strong>";
-        updateSummaryOnly();
+        handleMetricChanged(code);
       });
     });
   }
@@ -1272,11 +2000,24 @@
       const code = item.ctrl.code;
       const d = item.disc;
       const ncrLabel = item.ncrNo ? item.ncrNo : "Sin NCR (resolución a bordo < T-24 h)";
+      const isAnyManual = d.thetisManual || d.findingManual || d.noticeUtcManual || d.arrivalStatusManual || d.arrivalUtcManual;
+
       html += '<div class="disc-card lvl-' + item.level + '">';
       html += '<div class="disc-head">';
-      html += '<div><span class="ctrl-code">' + code + '</span> <span class="badge-lvl badge-' + item.level + '">' + item.level + '</span> <strong>' + escHtml(item.ctrl.title) + '</strong></div>';
-      html += '<div class="ncr-badge">' + escHtml(ncrLabel) + '</div>';
+      html += '<div><span class="ctrl-code">' + code + '</span> <span class="badge-lvl badge-' + item.level + '">' + item.level + '</span> <strong>' + escHtml(item.ctrl.title) + '</strong> ' +
+              '<span class="auto-chip' + (isAnyManual ? ' edited' : '') + '">' + (isAnyManual ? 'Personalizado' : 'Auto desde Checklist') + '</span></div>';
+      html += '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">';
+      if (isAnyManual) {
+        html += '<button type="button" class="btn btn-outline btn-xs" data-resync-ctrl="' + code + '" title="Volver a autocompletar desde la Pestaña 1">Regenerar auto</button>';
+      }
+      html += '<div class="lvl-group" data-dlvl-ctrl="' + code + '" title="Cambiar nivel (sincronizado con Checklist, Correos y Dossier)">';
+      ["OK", "N1", "N2", "N3"].forEach(l => {
+        const cls = item.level === l ? ("lvl-btn active-" + l) : "lvl-btn";
+        html += '<button type="button" class="' + cls + '" data-dlvl="' + l + '">' + l + '</button>';
+      });
       html += '</div>';
+      html += '<div class="ncr-badge">' + escHtml(ncrLabel) + '</div>';
+      html += '</div></div>';
 
       html += '<div class="grid-4" style="margin-bottom:10px;">';
       html += '<div class="field"><label>Código THETIS afectado</label><select data-dctrl="' + code + '" data-dfield="thetis">';
@@ -1285,7 +2026,7 @@
       });
       html += '</select></div>';
 
-      html += '<div class="field"><label>Aviso UTC (DPA · Bandera/RO · PSC)</label><input type="text" data-dctrl="' + code + '" data-dfield="noticeUtc" value="' + escHtml(d.noticeUtc) + '" placeholder="Ej. DPA 11:20 UTC"></div>';
+      html += '<div class="field"><label>Aviso UTC (DPA · Bandera/RO · PSC)</label><input type="text" data-dctrl="' + code + '" data-dfield="noticeUtc" value="' + escHtml(d.noticeUtc) + '" placeholder="Ej. DPA · YYYY-MM-DD HH:MM UTC"></div>';
 
       html += '<div class="field"><label>Estado a la llegada</label><select data-dctrl="' + code + '" data-dfield="arrivalStatus">';
       html += '<option value="Subsanado"' + (d.arrivalStatus === "Subsanado" ? " selected" : "") + '>Subsanado</option>';
@@ -1310,8 +2051,8 @@
       }
 
       html += '<div class="field" style="margin-bottom:10px;">';
-      html += '<label>Hallazgo, medida provisional a bordo y recurso requerido en puerto (si N2–N3)</label>';
-      html += '<textarea data-dctrl="' + code + '" data-dfield="finding" placeholder="Describa el hallazgo observado, la medida provisional aplicada a bordo y el recurso/repuesto requerido en puerto...">' + escHtml(d.finding) + '</textarea>';
+      html += '<label><span>Hallazgo, medida provisional a bordo y recurso requerido en puerto (si N2–N3)</span></label>';
+      html += '<textarea data-dctrl="' + code + '" data-dfield="finding" placeholder="Se rellena automáticamente desde la Pestaña 1; puedes editarlo libremente...">' + escHtml(d.finding) + '</textarea>';
       html += '</div>';
 
       html += '<div class="field">';
@@ -1336,16 +2077,51 @@
 
     container.innerHTML = html;
 
+    container.querySelectorAll("[data-dlvl-ctrl]").forEach(grp => {
+      const code = grp.getAttribute("data-dlvl-ctrl");
+      grp.querySelectorAll("[data-dlvl]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setControlLevel(code, btn.getAttribute("data-dlvl"));
+        });
+      });
+    });
+
+    container.querySelectorAll("[data-resync-ctrl]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.getAttribute("data-resync-ctrl");
+        const d = state.discrepancies[code];
+        if (!d) return;
+        d.thetisManual = false;
+        d.findingManual = false;
+        d.noticeUtcManual = false;
+        d.arrivalStatusManual = false;
+        d.arrivalUtcManual = false;
+        syncDiscrepancyAutomation(code);
+        refreshDerivedViews();
+        saveState();
+        showToast(code + " regenerado automáticamente desde el Checklist");
+      });
+    });
+
     container.querySelectorAll("[data-dctrl]").forEach(el => {
       const code = el.getAttribute("data-dctrl");
       const field = el.getAttribute("data-dfield");
       const evt = el.tagName === "SELECT" ? "change" : "input";
       el.addEventListener(evt, () => {
-        state.discrepancies[code][field] = el.value;
-        if (field === "n3Origin" || field === "thetis" || field === "arrivalStatus") {
-          renderEmails();
-          renderDossier();
+        const d = state.discrepancies[code];
+        d[field] = el.value;
+        if (field === "thetis") d.thetisManual = true;
+        if (field === "finding") { d.findingManual = true; d.findingEn = ""; }
+        if (field === "noticeUtc") d.noticeUtcManual = true;
+        if (field === "arrivalStatus") d.arrivalStatusManual = true;
+        if (field === "arrivalUtc") d.arrivalUtcManual = true;
+        if (field === "n3Origin") {
+          syncDiscrepancyAutomation(code);
+          renderDiscrepancies();
         }
+        renderEmails();
+        renderDossier();
+        saveState();
       });
     });
 
@@ -1367,6 +2143,7 @@
             if (remaining === 0) {
               renderDiscrepancies();
               renderDossier();
+              saveState();
               showToast("Fotografía adjuntada a " + code);
             }
           };
@@ -1382,21 +2159,38 @@
         state.discrepancies[code].photos.splice(idx, 1);
         renderDiscrepancies();
         renderDossier();
+        saveState();
       });
     });
+  }
+
+  function getFindingTextForLang(item, lang) {
+    const d = item.disc;
+    if (lang === "en") {
+      if (!d.findingManual && d.findingEn) return d.findingEn;
+      return d.finding || "[Pending details]";
+    }
+    return d.finding || "[Pendiente de describir]";
+  }
+
+  function getStatusTextForLang(status, lang) {
+    if (lang === "en") {
+      return status === "Subsanado" ? "Rectified" : "Pending";
+    }
+    return status;
   }
 
   function buildEmailDrafts() {
     const lang = state.emailLang;
     const m = state.meta;
     const findings = getActiveFindings();
-    const vessel = m.vesselName || "[NOMBRE DEL BUQUE]";
+    const vessel = m.vesselName || (lang === "en" ? "[VESSEL NAME]" : "[NOMBRE DEL BUQUE]");
     const imo = m.imoNumber || "[IMO]";
-    const flag = m.flagState || "[BANDERA]";
-    const port = m.destPort || "[PUERTO DESTINO]";
+    const flag = m.flagState || (lang === "en" ? "[FLAG STATE]" : "[BANDERA]");
+    const port = m.destPort || (lang === "en" ? "[DESTINATION PORT]" : "[PUERTO DESTINO]");
     const eta = m.etaUtc || "[ETA UTC]";
     const n2n3 = findings.filter(f => f.level === "N2" || f.level === "N3");
-    const hasMlc = n2n3.some(f => f.ctrl.sectionId === "MLC");
+    const hasMlc = n2n3.some(f => f.ctrl.code === "MLC-01" || f.ctrl.code === "MLC-02");
     const n3Tech = findings.filter(f => f.level === "N3" && f.ctrl.sectionId !== "MLC");
     const n3Accidental = n3Tech.filter(f => f.disc.n3Origin === "accidental_voyage");
     const n3Mlc = findings.filter(f => f.level === "N3" && f.ctrl.sectionId === "MLC");
@@ -1416,8 +2210,8 @@
         lines.push("");
         n2n3.forEach(item => {
           lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " [" + item.level + "] | THETIS " + item.disc.thetis);
-          lines.push("  Finding / Interim measure / Shore support: " + (item.disc.finding || "[Pending details]"));
-          lines.push("  Status on arrival: " + item.disc.arrivalStatus + (item.disc.arrivalUtc ? " (" + item.disc.arrivalUtc + ")" : ""));
+          lines.push("  Finding / Interim measure / Shore support: " + getFindingTextForLang(item, "en"));
+          lines.push("  Status on arrival: " + getStatusTextForLang(item.disc.arrivalStatus, "en") + (item.disc.arrivalUtc ? " (" + item.disc.arrivalUtc + ")" : ""));
           if (item.level === "N3" && item.ctrl.sectionId !== "MLC") {
             lines.push("  Regulatory route: " + (item.disc.n3Origin === "accidental_voyage"
               ? "Accidental voyage damage -> Flag/RO under SOLAS I/11(c) + Prior PSC notice under Paris MoU Sec. 3.5."
@@ -1436,8 +2230,8 @@
         lines.push("");
         n2n3.forEach(item => {
           lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " [" + item.level + "] | THETIS " + item.disc.thetis);
-          lines.push("  Hallazgo / Medida provisional / Recurso en puerto: " + (item.disc.finding || "[Pendiente de describir]"));
-          lines.push("  Estado a la llegada: " + item.disc.arrivalStatus + (item.disc.arrivalUtc ? " (" + item.disc.arrivalUtc + ")" : ""));
+          lines.push("  Hallazgo / Medida provisional / Recurso en puerto: " + getFindingTextForLang(item, "es"));
+          lines.push("  Estado a la llegada: " + getStatusTextForLang(item.disc.arrivalStatus, "es") + (item.disc.arrivalUtc ? " (" + item.disc.arrivalUtc + ")" : ""));
           if (item.level === "N3" && item.ctrl.sectionId !== "MLC") {
             lines.push("  Vía reglamentaria: " + (item.disc.n3Origin === "accidental_voyage"
               ? "Avería accidental en travesía -> Aviso Bandera/RO (SOLAS I/11(c)) + Aviso previo PSC (Secc. 3.5 Paris MoU)."
@@ -1452,7 +2246,9 @@
       }
       drafts.push({
         id: "dpa",
-        title: lang === "en" ? "1. NCR / Escalation Email to DPA" + (hasMlc ? " & Crewing" : "") : "1. Correo / NCR al DPA" + (hasMlc ? " y Crewing" : ""),
+        title: lang === "en"
+          ? "1. NCR / Escalation Email to DPA" + (hasMlc ? " & Crewing" : "") + " (" + n2n3.length + (n2n3.length === 1 ? " item)" : " items)")
+          : "1. Correo / NCR al DPA" + (hasMlc ? " y Crewing" : "") + " (" + n2n3.length + (n2n3.length === 1 ? " discrepancia)" : " discrepancias)"),
         to: to,
         subject: subject,
         body: lines.join("\n")
@@ -1474,7 +2270,7 @@
         lines.push("");
         n3Tech.forEach(item => {
           lines.push("- Reference: " + item.ncrNo + " | Control: " + item.ctrl.code + " | THETIS Code: " + item.disc.thetis);
-          lines.push("  Details & Interim Measures: " + (item.disc.finding || "[Pending details]"));
+          lines.push("  Details & Interim Measures: " + getFindingTextForLang(item, "en"));
           lines.push("  Origin classification: " + (item.disc.n3Origin === "accidental_voyage"
             ? "Accidental damage sustained on voyage (separate prior notice to PSC under Paris MoU Section 3.5 applies)."
             : "Technical defect discovered during pre-arrival verification — Paris MoU Section 3.5 accidental-damage exemption is NOT invoked."));
@@ -1494,7 +2290,7 @@
         lines.push("");
         n3Tech.forEach(item => {
           lines.push("- Referencia: " + item.ncrNo + " | Control: " + item.ctrl.code + " | Código THETIS: " + item.disc.thetis);
-          lines.push("  Detalle y medidas provisionales: " + (item.disc.finding || "[Pendiente de describir]"));
+          lines.push("  Detalle y medidas provisionales: " + getFindingTextForLang(item, "es"));
           lines.push("  Tipificación: " + (item.disc.n3Origin === "accidental_voyage"
             ? "Avería accidental ocurrida en travesía (se remite aviso paralelo a PSC conforme a la Sección 3.5 del Paris MoU)."
             : "Defecto técnico descubierto en verificación pre-arribada — se descarta expresamente invocar la exención de la Sección 3.5 del Paris MoU."));
@@ -1528,7 +2324,7 @@
         lines.push("Pursuant to Section 3.5 of the Paris MoU (accidental damage sustained on the way to port), please be advised prior to arrival at " + port + " (ETA: " + eta + ") of the following accidental damage reported to Flag/RO under SOLAS I/11(c):");
         lines.push("");
         n3Accidental.forEach(item => {
-          lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + (item.disc.finding || "[Pending details]"));
+          lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + getFindingTextForLang(item, "en"));
         });
         lines.push("");
         lines.push("Remedial action is arranged immediately upon berthing and Flag/RO have been notified.");
@@ -1543,7 +2339,7 @@
         lines.push("Al amparo de la Sección 3.5 del Paris MoU (avería accidental ocurrida durante la travesía hacia puerto), notificamos antes de la llegada a " + port + " (ETA: " + eta + ") la siguiente incidencia comunicada a Bandera/RO bajo SOLAS I/11(c):");
         lines.push("");
         n3Accidental.forEach(item => {
-          lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + (item.disc.finding || "[Pendiente]"));
+          lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + getFindingTextForLang(item, "es"));
         });
         lines.push("");
         lines.push("La reparación definitiva queda coordinada al atraque con conocimiento de la Administración de Bandera/RO.");
@@ -1568,7 +2364,7 @@
         ? "To: DPA & Crewing Department\n\nUrgent MLC 2006 Level N3 rectification plan required prior to/upon arrival at " + port + " (ETA: " + eta + "):\n"
         : "Para: DPA y Departamento de Crewing\n\nSe requiere plan urgente de rectificación MLC 2006 Nivel N3 a la llegada a " + port + " (ETA: " + eta + "):\n");
       n3Mlc.forEach(item => {
-        lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + (item.disc.finding || "[Pendiente]"));
+        lines.push("- " + item.ncrNo + " | " + item.ctrl.code + " | THETIS " + item.disc.thetis + ": " + getFindingTextForLang(item, lang));
       });
       drafts.push({
         id: "mlc",
@@ -1706,12 +2502,13 @@
       findings.forEach(item => {
         const d = item.disc;
         const ncrTxt = item.ncrNo ? ("<strong>" + item.ncrNo + "</strong>") : "Sin NCR (N1)";
+        const showNotice = d.noticeUtc && !(item.level === "N1" && d.noticeUtc.indexOf("Sin NCR") === 0);
         const photoTxt = d.photos.length > 0 ? (d.photos.length + " foto(s)") : "Sin foto";
         html += '<tr>';
         html += '<td><strong>' + item.ctrl.code + '</strong><br>THETIS ' + escHtml(d.thetis) + '</td>';
         html += '<td style="text-align:center;"><span class="badge-lvl badge-' + item.level + '">' + item.level + '</span></td>';
         html += '<td>' + escHtml(d.finding || "—") + '</td>';
-        html += '<td>' + ncrTxt + (d.noticeUtc ? ("<br>" + escHtml(d.noticeUtc)) : "") + '</td>';
+        html += '<td>' + ncrTxt + (showNotice ? ("<br>" + escHtml(d.noticeUtc)) : "") + '</td>';
         html += '<td><strong>' + escHtml(d.arrivalStatus) + '</strong><br>' + escHtml(photoTxt) + (d.arrivalUtc ? (" · " + escHtml(d.arrivalUtc)) : "") + '</td>';
         html += '</tr>';
       });
@@ -1769,12 +2566,23 @@
 
     root.querySelectorAll("[data-att]").forEach(cb => {
       cb.addEventListener("change", () => {
-        state.attachments[cb.getAttribute("data-att")] = cb.checked;
+        const k = cb.getAttribute("data-att");
+        state.attachments[k] = cb.checked;
+        state.attachmentsManual[k] = true;
+        saveState();
       });
     });
     root.querySelectorAll("[data-sig]").forEach(inp => {
       inp.addEventListener("input", () => {
-        state.signatures[inp.getAttribute("data-sig")] = inp.value;
+        const k = inp.getAttribute("data-sig");
+        state.signatures[k] = inp.value;
+        const utcMap = { officerName: "officerUtc", chiefName: "chiefUtc", masterName: "masterUtc" };
+        if (utcMap[k] && inp.value.trim() && !state.signatures[utcMap[k]]) {
+          state.signatures[utcMap[k]] = getDefaultUtcStamp();
+          const utcInp = root.querySelector('[data-sig="' + utcMap[k] + '"]');
+          if (utcInp) utcInp.value = state.signatures[utcMap[k]];
+        }
+        saveState();
       });
     });
   }
@@ -1816,54 +2624,26 @@
       overridingDetail: ""
     };
 
-    // Populate compliant realistic defaults
     const c = state.controls;
-    c["FS-01"] = { level: "N1", values: { ret: "1", auto: { n: "18", N: "18", na: false }, mamp: "OK" } };
-    c["FS-02"] = { level: "OK", values: { remoto: { n: "6", N: "6", na: false }, plano: "OK", pms: "2026-11-01" } };
-    c["FS-03"] = { level: "OK", values: { fallos: "0", testPms: "2026-11-05", dampers: { n: "10", N: "10", na: false }, marcado: "OK" } };
-    c["FS-04"] = { level: "OK", values: { obs: "0", escot: "OK", lum: { n: "24", N: "24", na: false } } };
+    c["FS-01"] = { level: "N1", levelManual: false, values: { ret: "1", auto: { n: "18", N: "18", na: false }, mamp: "OK" } };
+    c["FS-02"] = { level: "OK", levelManual: false, values: { remoto: { n: "6", N: "6", na: false }, plano: "OK", pms: "2026-11-01" } };
+    c["FS-03"] = { level: "OK", levelManual: false, values: { fallos: "0", testPms: "2026-11-05", dampers: { n: "10", N: "10", na: false }, marcado: "OK" } };
+    c["FS-04"] = { level: "OK", levelManual: false, values: { obs: "0", escot: "OK", lum: { n: "24", N: "24", na: false } } };
 
-    c["LSA-01"] = { level: "N3", values: { arrBote: "OK", arrResc: "OK", bat1: "24.6", bat2: "18.4", batR: "25.1", ganchos: { n: "2", N: "2", na: false } } };
-    c["LSA-02"] = { level: "OK", values: { pesc: { n: "2", N: "2", na: false }, acum: { v: "185", na: false }, esc: { n: "2", N: "2", na: false }, luces: { n: "4", N: "4", na: false }, obsEmb: "0" } };
-    c["LSA-03"] = { level: "OK", values: { muster: { n: "14", N: "14", na: false }, fam: { n: "2", N: "2", na: false }, simCi: "2026-10-28", simAb: "2026-10-28", regla25: { v: "14", na: false } } };
+    c["LSA-01"] = { level: "N3", levelManual: false, values: { arrBote: "Fallo", arrResc: "OK", bat1: "24.6", bat2: "24.8", batR: "25.1", ganchos: { n: "2", N: "2", na: false } } };
+    c["LSA-02"] = { level: "OK", levelManual: false, values: { pesc: { n: "2", N: "2", na: false }, acum: { v: "185", na: false }, esc: { n: "2", N: "2", na: false }, luces: { n: "4", N: "4", na: false }, obsEmb: "0" } };
+    c["LSA-03"] = { level: "OK", levelManual: false, values: { muster: { n: "14", N: "14", na: false }, fam: { n: "2", N: "2", na: false }, simCi: "2026-10-28", simAb: "2026-10-28", regla25: { v: "14", na: false } } };
 
-    c["MLC-01"] = { level: "N2", values: { sea: { n: "13", N: "14", na: false }, cbaEn: "Sí", pagos: { n: "14", N: "14", na: false }, salPend: "0", vtoMlc: "2028-04-30" } };
-    c["MLC-02"] = { level: "OK", values: { cuadro: "OK", hojas: { n: "14", N: "14", na: false }, incump: "0", cruce: "Coherente" } };
-    c["MLC-03"] = { level: "OK", values: { cad: "0", proxCad: "2027-06-30", guia: "Sí" } };
+    c["MLC-01"] = { level: "OK", levelManual: false, values: { sea: { n: "14", N: "14", na: false }, cbaEn: "Sí", pagos: { n: "14", N: "14", na: false }, salPend: "0", vtoMlc: "2028-04-30" } };
+    c["MLC-02"] = { level: "OK", levelManual: false, values: { cuadro: "OK", hojas: { n: "14", N: "14", na: false }, incump: "0", cruce: "Coherente" } };
+    c["MLC-03"] = { level: "N2", levelManual: false, values: { cad: "2", proxCad: "2027-06-30", guia: "Sí" } };
 
-    c["E.1-01"] = { level: "OK", values: { bPpalBar: { v: "6.8", na: false }, bPpalEst: "OK", bEmerBar: { v: "5.4", na: false }, bEmerEst: "OK", valv: "OK", fija: "OK", qcv: "OK" } };
-    c["E.1-02"] = { level: "OK", values: { arrGen: "OK", conex: "OK", ultGen: "2026-11-10" } };
-    c["E.1-03"] = { level: "OK", values: { ows: "OK", calOws: "2026-06-15" } };
+    c["E.1-01"] = { level: "OK", levelManual: false, values: { bPpalBar: { v: "6.8", na: false }, bPpalEst: "OK", bEmerBar: { v: "5.4", na: false }, bEmerEst: "OK", valv: "OK", fija: "OK", qcv: "OK" } };
+    c["E.1-02"] = { level: "OK", levelManual: false, values: { arrGen: "OK", conex: "OK", ultGen: "2026-11-10" } };
+    c["E.1-03"] = { level: "OK", levelManual: false, values: { ows: "OK", calOws: "2026-06-15" } };
 
-    state.discrepancies["FS-01"] = {
-      thetis: "07105",
-      finding: "Detectada y retirada cuña no autorizada en puerta contraincendios de acceso a puente. Reverificado autocierre y pestillo conforme en 18/18 puertas antes de T-24 h.",
-      noticeUtc: "Sin NCR (cierre a bordo)",
-      arrivalStatus: "Subsanado",
-      arrivalUtc: "2026-11-16 10:15 UTC",
-      n3Origin: "defect_discovered",
-      photos: []
-    };
-
-    state.discrepancies["LSA-01"] = {
-      thetis: "11101",
-      finding: "Tensión anómala de 18,4 V en batería secundaria del bote salvavidas (nominal 24 V; batería primaria conforme a 24,6 V). Medida provisional: cargador verificado y arranque asegurado con batería primaria. Recurso en puerto: reemplazo inmediato de batería homologada al atraque en Róterdam.",
-      noticeUtc: "DPA y Bandera/RO: 2026-11-16 11:20 UTC",
-      arrivalStatus: "Pendiente",
-      arrivalUtc: "2026-11-16 11:20 UTC",
-      n3Origin: "defect_discovered",
-      photos: []
-    };
-
-    state.discrepancies["MLC-01"] = {
-      thetis: "01220",
-      finding: "Al cruzar los contratos frente a la dotación (13/14), el SEA de un tripulante recién embarcado carece de contrafirma del armador. Solicitado envío electrónico del documento regularizado a DPA y Crewing antes de T-12 h.",
-      noticeUtc: "DPA y Crewing: 2026-11-16 11:45 UTC",
-      arrivalStatus: "Pendiente",
-      arrivalUtc: "2026-11-16 11:45 UTC",
-      n3Origin: "mlc_plan",
-      photos: []
-    };
+    syncAllActiveDiscrepancies();
+    syncAttachmentsAuto();
 
     state.signatures = {
       officerName: "2.º Oficial de Puente — A. Ferrer",
@@ -1874,16 +2654,10 @@
       masterUtc: "2026-11-16 12:00 UTC"
     };
 
-    state.attachments = {
-      formE1: true,
-      photosN1: true,
-      ncrDpa: true,
-      flagPlan: true
-    };
-
     syncMetaToDOM();
     renderChecklist();
     refreshDerivedViews();
+    saveState();
     showToast("Caso demo cargado: M/V Balearic Trader (N1 · N3 · N2)");
   }
 
@@ -1918,23 +2692,49 @@
         if (id === "voyageShort") {
           document.getElementById("shortVoyageAlert").classList.toggle("hidden", el.value !== "Sí");
         }
-        renderEmails();
-        renderDossier();
+        syncAllActiveDiscrepancies();
+        refreshDerivedViews();
+        saveState();
       });
+    });
+
+    document.getElementById("btnNowUtc").addEventListener("click", () => {
+      state.meta.roundStartUtc = nowUtcStr();
+      document.getElementById("roundStartUtc").value = state.meta.roundStartUtc;
+      syncAllActiveDiscrepancies();
+      refreshDerivedViews();
+      saveState();
+      showToast("Hora UTC de inicio registrada");
     });
 
     document.getElementById("emailLang").addEventListener("change", (e) => {
       state.emailLang = e.target.value;
       renderEmails();
+      saveState();
     });
 
     document.getElementById("btnLoadDemo").addEventListener("click", loadDemoScenario);
     document.getElementById("btnReset").addEventListener("click", () => {
       initEmptyState();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       syncMetaToDOM();
       renderChecklist();
       refreshDerivedViews();
       showToast("Formulario reiniciado");
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        if (!e.newValue) {
+          initEmptyState();
+        } else {
+          loadSavedState();
+        }
+        document.getElementById("emailLang").value = state.emailLang;
+        syncMetaToDOM();
+        renderChecklist();
+        refreshDerivedViews();
+      }
     });
 
     const doPrint = () => {
@@ -1946,7 +2746,11 @@
   }
 
   initEmptyState();
+  loadSavedState();
+  syncAllActiveDiscrepancies();
+  syncAttachmentsAuto();
   bindGlobalEvents();
+  document.getElementById("emailLang").value = state.emailLang;
   syncMetaToDOM();
   renderChecklist();
   refreshDerivedViews();
