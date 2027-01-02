@@ -1109,7 +1109,7 @@
     state.attachmentsManual = { formE1: false, photosN1: false, ncrDpa: false, flagPlan: false };
   }
 
-  const STORAGE_KEY = "psip_form_state_v3";
+  const STORAGE_KEY = "psip_form_state_v4";
 
   function saveState() {
     try {
@@ -1325,18 +1325,20 @@
         );
       }
     } else if (ctrl.code === "LSA-01") {
-      const batInfoEs = (vals.bat1 && vals.bat2) ? (" (baterías medidas a " + vals.bat1 + " V y " + vals.bat2 + " V)") : "";
-      const batInfoEn = (vals.bat1 && vals.bat2) ? (" (batteries verified at " + vals.bat1 + " V and " + vals.bat2 + " V)") : "";
+      const batInfoEs = (vals.bat1 && vals.bat2) ? (" (" + vals.bat1 + " V y " + vals.bat2 + " V)") : "";
+      const batInfoEn = (vals.bat1 && vals.bat2) ? (" (" + vals.bat1 + " V and " + vals.bat2 + " V)") : "";
+      const batRInfoEs = vals.batR ? (" (" + vals.batR + " V)") : "";
+      const batRInfoEn = vals.batR ? (" (" + vals.batR + " V)") : "";
       if (vals.arrBote === "Fallo") {
         pushIssue("N3", "11101",
-          "Durante la prueba de arranque en frío (≥ 3 min avante/atrás), el motor del bote salvavidas se detiene y no vuelve a arrancar sin causa aparente, pese a comprobar suministro de combustible, selector y baterías" + batInfoEs,
+          "Durante la prueba de arranque en frío (≥ 3 min avante/atrás), el motor del bote salvavidas se detiene y no vuelve a arrancar sin causa aparente pese a comprobar suministro de combustible, selector y baterías" + batInfoEs,
           "During the cold-start test (≥ 3 min ahead/astern), the lifeboat engine stopped and failed to restart without apparent cause despite checking fuel supply, selector switch and batteries" + batInfoEn
         );
       }
       if (vals.arrResc === "Fallo") {
         pushIssue("N3", "11104",
-          "Fallo de arranque en frío (≥ 3 min avante/atrás) del motor del bote de rescate",
-          "Rescue boat engine failed cold-start test (≥ 3 min ahead/astern)"
+          "Durante la prueba de arranque en frío (≥ 3 min avante/atrás), el motor del bote de rescate falla y no logra arrancar pese a comprobar suministro de combustible y batería de arranque" + batRInfoEs + ", quedando fuera de servicio para inspección/reparación",
+          "During the cold-start test (≥ 3 min ahead/astern), the rescue boat engine failed to start despite checking fuel supply and starting battery" + batRInfoEn + ", remaining out of service for inspection/repair"
         );
       }
       if (isVoltLow(vals.bat1, false)) {
@@ -1648,20 +1650,26 @@
         let interimEs = "equipo/sistema aislado o bajo vigilancia reforzada y dotación informada";
         let interimEn = "affected system under enhanced monitoring/control and crew briefed";
         if (ctrl.code === "LSA-01") {
-          interimEs = "bote afectado declarado fuera de servicio, bote de rescate operativo y dotación informada";
-          interimEn = "affected boat declared out of service, rescue boat verified ready and crew briefed";
+          const lv = state.controls["LSA-01"].values;
+          const rescFail = lv.arrResc === "Fallo" || isVoltLow(lv.batR, true);
+          const lbFail = lv.arrBote === "Fallo" || isVoltLow(lv.bat1, false) || isVoltLow(lv.bat2, false) ||
+            (!lv.ganchos.na && lv.ganchos.n !== "" && lv.ganchos.N !== "" && parseNum(lv.ganchos.n) < parseNum(lv.ganchos.N));
+          if (rescFail && !lbFail) {
+            interimEs = "bote de rescate declarado fuera de servicio (motor desmontado/aislado para revisión), bote salvavidas verificado operativo y dotación informada";
+            interimEn = "rescue boat declared out of service (engine removed/isolated for inspection), lifeboat verified operational and crew briefed";
+          } else if (lbFail && !rescFail) {
+            interimEs = "bote salvavidas declarado fuera de servicio, bote de rescate verificado operativo y dotación informada";
+            interimEn = "lifeboat declared out of service, rescue boat verified operational and crew briefed";
+          } else {
+            interimEs = "botes afectados declarados fuera de servicio, balsas salvavidas verificadas operativas y dotación informada";
+            interimEn = "affected boats declared out of service, liferafts verified ready and crew briefed";
+          }
         } else if (ctrl.code === "E.1-03") {
           interimEs = "descarga al mar bloqueada/precintada y retención total de sentinas a bordo";
           interimEn = "overboard discharge locked/sealed closed with full bilge retention on board";
         }
-        const regEs = isAccidental
-          ? "notificación a Bandera/RO (SOLAS I/11(c)) y aviso previo a PSC (Secc. 3.5 Paris MoU por avería accidental en travesía)"
-          : "notificación a Bandera/RO (SOLAS I/11(c); sin invocar Secc. 3.5 Paris MoU)";
-        const regEn = isAccidental
-          ? "Flag/RO notification (SOLAS I/11(c)) and prior PSC notification (Paris MoU Sec. 3.5 accidental voyage damage)"
-          : "Flag/RO notification (SOLAS I/11(c); Paris MoU Sec. 3.5 NOT invoked)";
-        tailEs = " Medida provisional: " + interimEs + ". Recurso en puerto: asistencia inmediata de técnico autorizado / repuesto al atraque" + portEs + " y " + regEs + ".";
-        tailEn = " Interim measure: " + interimEn + ". Shore support: immediate authorized technician attendance / spare parts upon berthing" + portEn + " with " + regEn + ".";
+        tailEs = " Medida provisional: " + interimEs + ". Recurso en puerto: asistencia inmediata de técnico autorizado / sustitución al atraque" + portEs + ".";
+        tailEn = " Interim measure: " + interimEn + ". Shore support: immediate authorized technician attendance / replacement upon berthing" + portEn + ".";
       }
     }
 
@@ -2630,7 +2638,7 @@
     c["FS-03"] = { level: "OK", levelManual: false, values: { fallos: "0", testPms: "2026-11-05", dampers: { n: "10", N: "10", na: false }, marcado: "OK" } };
     c["FS-04"] = { level: "OK", levelManual: false, values: { obs: "0", escot: "OK", lum: { n: "24", N: "24", na: false } } };
 
-    c["LSA-01"] = { level: "N3", levelManual: false, values: { arrBote: "Fallo", arrResc: "OK", bat1: "24.6", bat2: "24.8", batR: "25.1", ganchos: { n: "2", N: "2", na: false } } };
+    c["LSA-01"] = { level: "N3", levelManual: false, values: { arrBote: "OK", arrResc: "Fallo", bat1: "24.6", bat2: "24.8", batR: "12.8", ganchos: { n: "2", N: "2", na: false } } };
     c["LSA-02"] = { level: "OK", levelManual: false, values: { pesc: { n: "2", N: "2", na: false }, acum: { v: "185", na: false }, esc: { n: "2", N: "2", na: false }, luces: { n: "4", N: "4", na: false }, obsEmb: "0" } };
     c["LSA-03"] = { level: "OK", levelManual: false, values: { muster: { n: "14", N: "14", na: false }, fam: { n: "2", N: "2", na: false }, simCi: "2026-10-28", simAb: "2026-10-28", regla25: { v: "14", na: false } } };
 
